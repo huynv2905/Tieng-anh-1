@@ -98,6 +98,14 @@ details.note summary{font-weight:800;cursor:pointer;color:var(--teal);font-size:
 .vchip{background:var(--tile);border-radius:14px;padding:8px 4px;display:grid;justify-items:center;gap:2px;min-height:44px}
 .vchip .pic{font-size:36px;height:44px}.vchip .pic.two{font-size:26px}.vchip .pic svg{width:40px;height:40px}.vchip .pic.cnt{font-size:16px;min-height:0}
 .vchip b{font-family:var(--display);font-size:18px;line-height:1.1}.vchip span{font-size:12.5px;color:var(--muted);line-height:1.2}
+.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.phcard{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:10px;display:grid;justify-items:center;gap:2px}
+.phcard .L{font-family:var(--display);font-size:40px;font-weight:800;color:var(--accent);line-height:1}
+.phcard .pic{font-size:54px;height:64px}.phcard .pic svg{width:60px;height:60px}
+.phcard b{font-family:var(--display);font-size:22px}.phcard .vi{font-size:13px;color:var(--muted)}
+.numgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.numcard{background:var(--tile);border-radius:12px;padding:6px 2px;display:grid;justify-items:center;min-height:56px}
+.numcard b{font-family:var(--display);font-size:24px;line-height:1.1}.numcard span{font-size:11.5px;color:var(--muted)}
 .vusbtn{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;background:var(--teal-soft);border:2px solid var(--teal)}
 .vusbtn .ic{font-size:40px}.vusbtn b{font-family:var(--display);font-size:21px;color:var(--teal);display:block}
 .card .en{font-family:var(--display);font-size:30px;font-weight:800;line-height:1.1}
@@ -496,6 +504,7 @@ const app=$("#app");
 function route(){stopGames();
   if(location.hash==="#vus"){renderVusHome();window.scrollTo(0,0);return}
   if(location.hash==="#vusmix"){renderVusMix();window.scrollTo(0,0);return}
+  if(location.hash==="#vusnum"){renderVusNum();window.scrollTo(0,0);return}
   const vm=location.hash.match(/^#vus(\d{1,2})$/);if(vm){renderVusUnit(+vm[1]);window.scrollTo(0,0);return}
   const m=location.hash.match(/^#u(\d{1,2})$/);
   const n=m?+m[1]:0;
@@ -539,7 +548,7 @@ function renderHome(){
       <div class="voice">Giọng đang dùng: <b id="voiceName">đang tìm…</b></div>
       <div class="tools" style="margin-top:10px"><button class="btn small ghost" id="testVoice">🔊 Thử giọng</button></div>
     </details>
-    <p class="muted" style="font-size:13px;text-align:center;margin-top:14px">Phiên bản 28/11 (bản 18) · thêm Ôn tập sách VUS (Unit 1–10)</p>
+    <p class="muted" style="font-size:13px;text-align:center;margin-top:14px">Phiên bản 28/11 (bản 18) · thêm Ôn tập sách VUS (Unit 1–10, phonics A–Z, số 1–20)</p>
   </div>`;
   pickVoice();
   $("#testVoice").onclick=()=>speak("Hello! Let's learn English.");
@@ -1473,7 +1482,7 @@ function startEx(u,e,box,onDone,preset){
     if(q.type==="pick"){
       qd.innerHTML=`<div style="display:grid;gap:16px"><button class="listen" id="ls" aria-label="Nghe từ">🔊</button>
         <div class="opts">${q.opts.map((o,k)=>`<button class="opt ${q.mode==="word"?"word":""}" data-k="${k}">${q.mode==="word"?esc(o.en):picHTML(o.pic)}</button>`).join("")}</div></div>`;
-      const play=()=>speak(q.w.en);$("#ls",qd).onclick=play;setTimeout(play,250);
+      const play=()=>speak(q.w.say||q.w.en);$("#ls",qd).onclick=play;setTimeout(play,250);
       qd.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
         if(b.disabled)return;const o=q.opts[b.dataset.k];
         if(o.en===q.w.en){b.classList.add("ok");qd.querySelectorAll(".opt").forEach(x=>x.disabled=true);correct(fb)}
@@ -1598,13 +1607,16 @@ function startEx(u,e,box,onDone,preset){
 /* ================= ÔN TẬP VUS (sách Look, Unit 1–10) =================
    Nguồn: 5 file scan "vus-look" phụ huynh gửi 28/11/2026. Chỉ dùng từ và mẫu câu có trong sách.
    Unit 7 (My Family) chưa có trang từ vựng và ngữ pháp nên tạm khóa. */
+SVG.igloo='<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M8 66 A32 32 0 0 1 72 66 Z" fill="#EAF4FB" stroke="#7FA9C9" stroke-width="2.5"/><path d="M14 50 H66 M10 60 H70 M22 40 H58 M30 36 V50 M48 36 V50 M22 50 V60 M40 50 V60 M58 50 V60" stroke="#7FA9C9" stroke-width="2"/><path d="M32 66 V56 A8 8 0 0 1 48 56 V66 Z" fill="#41617A"/></svg>';
+SVG.ostrich='<svg viewBox="0 0 80 80" aria-hidden="true"><ellipse cx="34" cy="46" rx="20" ry="13" fill="#3B3B3B"/><path d="M18 42 Q10 40 12 50 Q20 48 22 46Z" fill="#F2F2F2"/><path d="M48 42 Q52 26 52 12" stroke="#E8B9A0" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="54" cy="11" r="5" fill="#E8B9A0"/><path d="M58 11 L66 13 L58 14Z" fill="#D9883A"/><circle cx="55" cy="10" r="1.2" fill="#000"/><path d="M30 57 L26 74 M40 57 L44 74" stroke="#E8B9A0" stroke-width="3.5" stroke-linecap="round"/></svg>';
+SVG.quilt='<svg viewBox="0 0 80 80" aria-hidden="true"><rect x="8" y="12" width="64" height="56" rx="6" fill="#fff" stroke="#B86B9A" stroke-width="3"/><g><rect x="12" y="16" width="18" height="15" fill="#F26D6D"/><rect x="31" y="16" width="18" height="15" fill="#FFD166"/><rect x="50" y="16" width="18" height="15" fill="#6CC3E8"/><rect x="12" y="32" width="18" height="16" fill="#7BD389"/><rect x="31" y="32" width="18" height="16" fill="#C59BEA"/><rect x="50" y="32" width="18" height="16" fill="#F26D6D"/><rect x="12" y="49" width="18" height="15" fill="#FFD166"/><rect x="31" y="49" width="18" height="15" fill="#6CC3E8"/><rect x="50" y="49" width="18" height="15" fill="#7BD389"/></g></svg>';
 SVG.skirt='<svg viewBox="0 0 80 80" aria-hidden="true"><rect x="24" y="14" width="32" height="9" rx="3" fill="#7A4FC9"/><path d="M24 23 L56 23 L70 66 Q40 74 10 66 Z" fill="#9B6CE8"/><path d="M33 23 L27 68 M47 23 L53 68 M40 23 L40 70" stroke="#7A4FC9" stroke-width="2.5"/></svg>';
-const VX=[["v1","Từ vựng nhanh"],["v2","Nghe 2 câu"],["v3","Xếp câu"]];
-Object.assign(HOW,{v1:"Bấm loa nghe từ, chọn hình đúng rồi bấm Kiểm tra.",v2:"Nhìn tranh. Bấm ▶ nghe từng câu, chọn câu đúng với tranh rồi bấm Kiểm tra.",v3:"Nghe câu, bấm lần lượt các từ để ghép thành câu đúng."});
+const VX=[["v1","Từ vựng nhanh"],["v2","Nghe 2 câu"],["v3","Xếp câu"],["v4","Nghe và chọn chữ cái"],["v5","Nghe và chọn số"]];
+Object.assign(HOW,{v1:"Bấm loa nghe từ, chọn hình đúng rồi bấm Kiểm tra.",v2:"Nhìn tranh. Bấm ▶ nghe từng câu, chọn câu đúng với tranh rồi bấm Kiểm tra.",v3:"Nghe câu, bấm lần lượt các từ để ghép thành câu đúng.",v4:"Bấm loa nghe từ, chọn chữ cái của từ đó rồi bấm Kiểm tra.",v5:"Bấm loa nghe số, chọn số đúng rồi bấm Kiểm tra."});
 /* w: [từ, hình, "", nghĩa] · p: mẫu câu {f,m,u,ex:[[câu,nghĩa,hình]]} · two: [hình, câu đúng, câu kia]
    qa: [câu hỏi, câu trả lời, hình, gợi ý] · say: [câu, hình, nghĩa] (bé nhìn hình nói cả câu) · ord: câu để xếp */
 const VU=[
-{n:1,en:"Hello!",vi:"Chào hỏi",
+{n:1,ph:[["A","apple","🍎","quả táo"],["B","bag","👜","cái túi"],["C","cake","🎂","bánh ngọt"]],val:["Be friendly.","Thân thiện với mọi người."],en:"Hello!",vi:"Chào hỏi",
  w:[["Hello","👋","","Xin chào"],["Goodbye","m:👋🚪","","Tạm biệt"],["Sing","🎤","","Hát"],["Sit down","🪑","","Ngồi xuống"],["Stand up","🧍","","Đứng lên"],["Thank you","🙏","","Cảm ơn"]],
  p:[{f:"Hello. How are you? – I'm fine, thank you.",m:"Xin chào. Bạn khỏe không? – Mình khỏe, cảm ơn.",u:"Chào hỏi khi gặp nhau.",ex:[["Hello. How are you?","Xin chào. Bạn khỏe không?","👋"],["I'm fine, thank you.","Mình khỏe, cảm ơn.","😊"]]},
     {f:"What's your name? – My name's ___.",m:"Bạn tên là gì? – Mình tên là ___.",u:"Hỏi và nói tên. Bé có thể nói tên thật của mình.",ex:[["What's your name?","Bạn tên là gì?","👦"],["My name's Emilia.","Mình tên là Emilia.","👧"]]},
@@ -1614,7 +1626,7 @@ const VU=[
  say:[["Stand up.","🧍","Đứng lên."],["Sit down.","🪑","Ngồi xuống."]],
  ord:["How are you?","I'm fine, thank you.","What's your name?","My name's Emilia."],
  g:["Bố mẹ vẫy tay: \"Hello! How are you?\", bé đáp \"I'm fine, thank you.\"","Chơi \"cô giáo bảo\": bố mẹ nói Stand up / Sit down, bé làm theo rồi đổi vai."]},
-{n:2,en:"At School",vi:"Ở trường",
+{n:2,ph:[["D","duck","🦆","con vịt"],["E","egg","🥚","quả trứng"],["F","fish","🐟","con cá"]],val:["Say thank you.","Nói lời cảm ơn."],en:"At School",vi:"Ở trường",
  w:[["book","📘","","quyển sách"],["chair","🪑","","cái ghế"],["crayon","🖍️","","bút sáp màu"],["desk","svg:desk","","cái bàn học"],["pencil","✏️","","bút chì"],["teacher","👩‍🏫","","giáo viên"]],
  p:[{f:"Is it a ___? – Yes, it is. / No, it isn't.",m:"Nó có phải là ___ không? – Đúng rồi. / Không phải.",u:"Đoán đồ vật. Đúng thì nói Yes, it is; sai thì nói No, it isn't.",ex:[["Is it a book?","Có phải quyển sách không?","📘"],["Yes, it is.","Đúng rồi.","📘"],["Is it a crayon?","Có phải bút sáp không?","✏️"],["No, it isn't.","Không phải.","✏️"]]},
     {f:"one pencil – two pencils",m:"Một cây bút chì – hai cây bút chì",u:"Từ 2 trở lên thì thêm s vào cuối từ. Số 1–6: one, two, three, four, five, six.",ex:[["one pencil","một cây bút chì","✏️"],["two pencils","hai cây bút chì","2*✏️"],["three books","ba quyển sách","3*📘"],["four chairs","bốn cái ghế","4*🪑"]]}],
@@ -1623,7 +1635,7 @@ const VU=[
  say:[["Three books.","3*📘","Ba quyển sách."]],
  ord:["Is it a book?","Yes, it is.","No, it isn't.","Is it a pencil?","Two pencils."],
  g:["Giấu một đồ vật sau lưng, hỏi bé \"Is it a book?\". Bé đáp Yes, it is / No, it isn't rồi đổi vai.","Đếm đồ dùng học tập trên bàn: one pencil, two pencils… nhắc bé thêm âm s ở cuối."]},
-{n:3,en:"My Toys",vi:"Đồ chơi của mình",
+{n:3,ph:[["G","goat","🐐","con dê"],["H","hippo","🦛","hà mã"],["I","igloo","svg:igloo","nhà tuyết"]],val:["Be careful.","Cẩn thận."],en:"My Toys",vi:"Đồ chơi của mình",
  w:[["ball","⚽","","quả bóng"],["car","🚗","","ô tô"],["doll","🪆","","búp bê"],["robot","🤖","","người máy"],["teddy bear","🧸","","gấu bông"],["train","🚂","","tàu hỏa"],["red","🔴","","màu đỏ"],["orange","🟠","","màu cam"],["yellow","🟡","","màu vàng"],["green","🟢","","màu xanh lá"],["blue","🔵","","màu xanh dương"],["black","⚫","","màu đen"],["brown","🟤","","màu nâu"],["white","⚪","","màu trắng"]],
  p:[{f:"What's this? – It's a ___.",m:"Đây là cái gì? – Đó là ___.",u:"Chỉ vào một đồ vật để hỏi tên.",ex:[["What's this?","Đây là cái gì?","🚗"],["It's a car.","Đó là ô tô.","🚗"],["It's a robot.","Đó là người máy.","🤖"],["It's a teddy bear.","Đó là gấu bông.","🧸"]]},
     {f:"What color is it? – It's ___.",m:"Nó màu gì? – Nó màu ___.",u:"Hỏi màu của một đồ vật.",ex:[["What color is it?","Nó màu gì?","⚫"],["It's black.","Nó màu đen.","⚫"],["It's red.","Nó màu đỏ.","🔴"]]}],
@@ -1632,7 +1644,7 @@ const VU=[
  say:[],
  ord:["What's this?","It's a car.","What color is it?","It's black.","It's a teddy bear."],
  g:["Bố mẹ cầm một món đồ chơi: \"What's this?\" – bé: \"It's a car.\" Hỏi tiếp \"What color is it?\" – \"It's red.\"","Đổi vai cho bé hỏi, bố mẹ trả lời (thỉnh thoảng trả lời sai để bé sửa)."]},
-{n:4,en:"On the Farm",vi:"Ở nông trại",
+{n:4,ph:[["J","jam","🍯","mứt"],["K","king","🤴","nhà vua"],["L","lizard","🦎","thằn lằn"]],val:["Make friends.","Kết bạn."],en:"On the Farm",vi:"Ở nông trại",
  w:[["bird","🐦","","con chim"],["cat","🐱","","con mèo"],["cow","🐄","","con bò"],["dog","🐶","","con chó"],["horse","🐴","","con ngựa"],["rabbit","🐰","","con thỏ"],["big","🐘","","to, lớn"],["small","🐭","","nhỏ, bé"]],
  p:[{f:"What are they? – They're ___s.",m:"Chúng là con gì? – Chúng là ___.",u:"Hỏi về nhiều con vật (từ 2 con trở lên), câu trả lời có thêm s.",ex:[["What are they?","Chúng là con gì?","3*🐦"],["They're birds.","Chúng là những con chim.","3*🐦"],["They're cows.","Chúng là những con bò.","3*🐄"],["They're horses.","Chúng là những con ngựa.","2*🐴"]]},
     {f:"How many ___? – Seven.",m:"Có bao nhiêu ___? – Bảy.",u:"Đếm số lượng. Số 1–12: one … ten, eleven, twelve.",ex:[["How many birds?","Có bao nhiêu con chim?","7*🐦"],["Seven.","Bảy.","7*🐦"],["How many balls?","Có bao nhiêu quả bóng?","7*⚽"],["Seven balls.","Bảy quả bóng.","7*⚽"]]}],
@@ -1641,7 +1653,7 @@ const VU=[
  say:[["They're rabbits.","4*🐰","Chúng là những con thỏ."]],
  ord:["What are they?","They're birds.","How many birds?","Seven balls."],
  g:["Xếp đồ chơi con vật thành nhóm, hỏi \"What are they?\" – \"They're cows.\", rồi \"How many cows?\" – \"Three.\"","Đi đường thấy chim, chó, mèo thì hỏi bé \"How many birds?\"."]},
-{n:5,en:"I Like Food!",vi:"Mình thích đồ ăn",
+{n:5,ph:[["M","monkey","🐒","con khỉ"],["N","nuts","🥜","các loại hạt"],["O","ostrich","svg:ostrich","đà điểu"]],val:["Give and share.","Cho và chia sẻ."],en:"I Like Food!",vi:"Mình thích đồ ăn",
  w:[["bread","🍞","","bánh mì"],["chicken","🍗","","thịt gà"],["fruit","🍇","","trái cây"],["juice","🧃","","nước ép"],["milk","🥛","","sữa"],["rice","🍚","","cơm"],["water","💧","","nước"]],
  p:[{f:"I like ___.",m:"Mình thích ___.",u:"Nói món mình thích.",ex:[["I like juice.","Mình thích nước ép.","m:🧃👍"],["I like bread.","Mình thích bánh mì.","m:🍞👍"]]},
     {f:"I don't like ___.",m:"Mình không thích ___.",u:"Nói món mình không thích (don't = không).",ex:[["I don't like bread.","Mình không thích bánh mì.","m:🍞👎"],["I don't like milk.","Mình không thích sữa.","m:🥛👎"]]},
@@ -1651,7 +1663,7 @@ const VU=[
  say:[["I like chicken.","m:🍗👍","Mình thích thịt gà."],["I don't like fruit.","m:🍇👎","Mình không thích trái cây."]],
  ord:["I like juice.","I don't like bread.","I like chicken.","I don't like milk."],
  g:["Giờ ăn: bố mẹ nói \"I like rice.\" rồi hỏi \"True or false?\", bé đoán. Sau đó bé tự nói món bé thích, không thích.","Nhắc bé: thích là I like, không thích là I don't like."]},
-{n:6,en:"How Are You?",vi:"Bạn thấy thế nào?",
+{n:6,ph:[["P","pink","🩷","màu hồng"],["Q","quilt","svg:quilt","chăn bông"],["R","rain","🌧️","mưa"]],val:["Make good choices.","Lựa chọn điều tốt."],en:"How Are You?",vi:"Bạn thấy thế nào?",
  w:[["happy","😀","","vui"],["sad","😢","","buồn"],["hot","🥵","","nóng"],["cold","🥶","","lạnh"],["hungry","m:😩🍽️","","đói"],["thirsty","m:😮🥤","","khát"]],
  p:[{f:"I'm ___.",m:"Mình (đang) ___.",u:"Nói cảm giác của mình lúc này.",ex:[["I'm hungry.","Mình đói.","m:😩🍽️"],["I'm happy.","Mình vui.","😀"],["I'm cold.","Mình lạnh.","🥶"]]},
     {f:"I want ___.",m:"Mình muốn ___.",u:"Nói mình muốn gì (dùng từ đồ ăn, đồ uống của Unit 5).",ex:[["I want water.","Mình muốn uống nước.","💧"],["I want juice.","Mình muốn nước ép.","🧃"],["I want rice.","Mình muốn ăn cơm.","🍚"]]},
@@ -1661,7 +1673,7 @@ const VU=[
  say:[["I want water.","💧","Mình muốn uống nước."]],
  ord:["I'm hungry.","I want water.","I'm happy.","How are you?","I want juice."],
  g:["Trong ngày, hỏi bé \"How are you?\" lúc thật sự đói, khát, nóng… để bé nói \"I'm hungry.\", \"I'm thirsty.\"","Trước khi rót nước, chờ bé nói \"I want water.\" rồi mới đưa."]},
-{n:7,en:"My Family",vi:"Gia đình mình",
+{n:7,ph:[["S","sun","☀️","mặt trời"],["T","tea","🍵","trà"],["U","umbrella","☂️","cái ô"],["V","van","🚐","xe tải nhỏ"]],val:["Help others.","Giúp đỡ người khác."],en:"My Family",vi:"Gia đình mình",
  w:[["mom","👩","","mẹ"],["dad","👨","","bố"],["brother","👦","","anh, em trai"],["sister","👧","","chị, em gái"],["grandma","👵","","bà"],["grandpa","👴","","ông"],["baby","👶","","em bé"]],
  p:[{f:"This is my ___.",m:"Đây là ___ của mình.",u:"Giới thiệu người trong gia đình (chỉ vào ảnh hoặc tranh).",ex:[["This is my mom.","Đây là mẹ của mình.","👩"],["This is my dad.","Đây là bố của mình.","👨"],["This is my grandma.","Đây là bà của mình.","👵"]]},
     {f:"He's ___. / She's ___.",m:"Bạn ấy (nam) ___. / Bạn ấy (nữ) ___.",u:"He cho con trai, đàn ông; she cho con gái, phụ nữ. Dùng từ cảm giác của Unit 6.",ex:[["He's happy!","Bạn ấy (nam) vui!","m:👦😀"],["She's sad.","Bạn ấy (nữ) buồn.","m:👧😢"],["He's hungry.","Ông ấy đói.","m:👴🍽️"]]}],
@@ -1670,7 +1682,7 @@ const VU=[
  say:[["This is my mom.","👩","Đây là mẹ của mình."],["This is my dad.","👨","Đây là bố của mình."],["This is my baby.","👶","Đây là em bé của mình."],["He's happy!","m:👦😀","Bạn ấy (nam) vui!"],["She's sad.","m:👧😢","Bạn ấy (nữ) buồn."]],
  ord:["This is my mom.","This is my grandpa.","He's happy!","She's sad."],
  g:["Xem ảnh gia đình, bé chỉ từng người và nói \"This is my mom.\", \"This is my grandpa.\"","Chỉ người trong ảnh và nói cảm giác: bố cười thì \"He's happy!\", em bé khóc thì \"She's sad.\" Nhắc bé: con trai dùng he, con gái dùng she."]},
-{n:8,en:"My Body",vi:"Cơ thể mình",
+{n:8,ph:[["W","water","💧","nước"],["X","box","📦","cái hộp (chữ x ở cuối)"],["Y","yo-yo","🪀","yo-yo"],["Z","zebra","🦓","ngựa vằn"]],val:["Be kind.","Tử tế, tốt bụng."],en:"My Body",vi:"Cơ thể mình",
  w:[["arm","💪","","cánh tay"],["ear","👂","","tai"],["eye","👁️","","mắt"],["hand","✋","","bàn tay"],["head","🙆","","đầu"],["leg","🦵","","chân"],["mouth","👄","","miệng"],["nose","👃","","mũi"]],
  p:[{f:"I have ___.",m:"Mình có ___.",u:"Nói mình có mấy bộ phận. Từ 2 trở lên thì thêm s.",ex:[["I have two hands.","Mình có hai bàn tay.","2*✋"],["I have two eyes.","Mình có hai con mắt.","👀"],["I have one nose.","Mình có một cái mũi.","👃"]]},
     {f:"Are they ___? – Yes, they are. / No, they aren't.",m:"Chúng có màu ___ không? – Đúng vậy. / Không phải.",u:"Hỏi về 2 thứ trở lên (ví dụ đôi mắt).",ex:[["Are they brown?","Chúng màu nâu phải không?","m:👀🟤"],["Yes, they are.","Đúng vậy.","m:👀🟤"],["Are they blue?","Chúng màu xanh dương phải không?","m:👀🟤"],["No, they aren't.","Không phải.","m:👀🟤"]]}],
@@ -1679,7 +1691,7 @@ const VU=[
  say:[["I have two hands.","2*✋","Mình có hai bàn tay."],["I have one mouth.","👄","Mình có một cái miệng."]],
  ord:["I have two hands.","I have two eyes.","Are they brown?","Yes, they are.","No, they aren't."],
  g:["Chỉ vào mắt bé hỏi \"Are they brown?\" – \"Yes, they are.\", \"Are they blue?\" – \"No, they aren't.\"","Bé giơ tay nói \"I have two hands.\", chỉ mũi nói \"I have one nose.\""]},
-{n:9,en:"My Clothes",vi:"Quần áo của mình",
+{n:9,ph:[["B","bear","🐻","con gấu"],["P","pear","🍐","quả lê"]],val:["Forgive.","Tha thứ."],en:"My Clothes",vi:"Quần áo của mình",
  w:[["dress","👗","","váy liền"],["hat","👒","","mũ"],["shirt","👕","","áo sơ mi"],["shoes","👟","","đôi giày"],["shorts","🩳","","quần đùi"],["skirt","svg:skirt","","chân váy"],["socks","🧦","","đôi tất"],["pants","👖","","quần dài"]],
  p:[{f:"Here is my ___.",m:"Đây là ___ của mình.",u:"Dùng is cho MỘT món: shirt, hat, dress, skirt.",ex:[["Here is my shirt.","Đây là áo của mình.","👕"],["Here is my hat.","Đây là mũ của mình.","👒"]]},
     {f:"Here are my ___.",m:"Đây là ___ của mình.",u:"Dùng are cho đồ đi thành đôi hoặc có s: socks, shoes, shorts, pants.",ex:[["Here are my socks.","Đây là đôi tất của mình.","🧦"],["Here are my shorts!","Đây là quần đùi của mình!","🩳"],["Here are my shoes.","Đây là đôi giày của mình.","👟"]]},
@@ -1689,7 +1701,7 @@ const VU=[
  say:[["Here is my shirt.","👕","Đây là áo của mình."],["Here are my socks.","🧦","Đây là đôi tất của mình."],["Here are my shorts!","🩳","Đây là quần đùi của mình!"],["My hat is blue.","m:👒🔵","Mũ của mình màu xanh dương."],["Your shirt is orange.","m:👕🟠","Áo của bạn màu cam."]],
  ord:["Here is my shirt.","Here are my socks.","My hat is blue.","Your shirt is orange."],
  g:["Lúc thay đồ, bé đưa từng món và nói \"Here is my shirt.\", \"Here are my socks.\"","Chỉ đồ của bố mẹ nói \"Your shirt is …\", chỉ đồ của bé nói \"My hat is …\"."]},
-{n:10,en:"Let's Play!",vi:"Cùng chơi nào!",
+{n:10,ph:[["D","down","⬇️","xuống"],["T","town","🏘️","thị trấn"]],val:["Be kind to animals.","Yêu thương động vật."],en:"Let's Play!",vi:"Cùng chơi nào!",
  w:[["climb","🧗","","leo trèo"],["draw","✍️","","vẽ"],["jump","🦘","","nhảy"],["kick","m:🦵⚽","","đá"],["paint","🎨","","tô màu, vẽ màu"],["play","🛝","","chơi"],["run","🏃","","chạy"],["swim","🏊","","bơi"]],
  p:[{f:"I can ___.",m:"Mình có thể / biết ___.",u:"Nói việc mình làm được.",ex:[["I can run.","Mình biết chạy.","🏃"],["I can swim.","Mình biết bơi.","🏊"],["I can draw.","Mình biết vẽ.","✍️"]]},
     {f:"I have ___. – You have ___.",m:"Mình có ___. – Bạn có ___.",u:"Đếm điểm khi chơi. Số 13–20: thirteen … twenty.",ex:[["I have twenty.","Mình có hai mươi.","m:20"],["You have thirteen.","Bạn có mười ba.","m:13"]]}],
@@ -1706,6 +1718,38 @@ function vQs(v,e){
   if(e==="v1"){const ws=v.w.map(W);return shuffle(ws).slice(0,8).map((w,i)=>({type:"pick",w,opts:shuffle([w,...shuffle(ws.filter(x=>x.en!==w.en)).slice(0,3)]),mode:i%2?"word":"pic"}))}
   if(e==="v2")return shuffle(v.two).map(x=>({type:"two",w:{en:x[1],pic:x[0]},good:x[1],opts:shuffle([x[1],x[2]])}));
   if(e==="v3")return shuffle(v.ord).map(s=>({type:"ord",s}));
+  if(e==="v4"){const AZ="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");const mine=v.ph.map(x=>x[0]);
+    return shuffle([...v.ph,...v.ph]).slice(0,Math.max(4,v.ph.length*2)).map(x=>{const L=a=>({en:a+a.toLowerCase()});
+      const others=mine.length>=4?mine.filter(a=>a!==x[0]):[...mine.filter(a=>a!==x[0]),...shuffle(AZ.filter(a=>!mine.includes(a))).slice(0,4-mine.length)];
+      return {type:"pick",w:{en:x[0]+x[0].toLowerCase(),say:x[1],pic:x[2]},opts:shuffle([L(x[0]),...shuffle(others).slice(0,3).map(L)]),mode:"word"}})}
+}
+const NUMS=["one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"];
+function vPhonics(v,el){
+  const u=vuOf(v.n);
+  el.innerHTML=`<div class="pane">
+    <div class="note"><h3>Phonics: chữ cái và âm đầu</h3><p>Bấm thẻ để nghe: tên chữ cái rồi đến từ. Bố mẹ đọc chậm âm đầu (ví dụ /æ/ trong apple) cho bé bắt chước.</p></div>
+    <div class="phgrid">${v.ph.map(x=>`<button class="phcard" data-s="${esc(x[0]+". "+x[1]+".")}"><span class="L">${x[0]}${x[0].toLowerCase()}</span>${picHTML(x[2])}<b>${esc(x[1])}</b><span class="vi">${esc(x[3])}</span></button>`).join("")}</div>
+    <div class="tools"><button class="btn small ghost" id="phall">🔊 Nghe tất cả</button></div>
+    <div id="exbox"></div></div>`;
+  el.querySelectorAll(".phcard").forEach(b=>b.onclick=()=>speak(b.dataset.s));
+  $("#phall",el).onclick=()=>{let k=0;const nx=()=>{if(k<v.ph.length){const x=v.ph[k++];speak(x[0]+". "+x[1]+".",0.75,()=>setTimeout(nx,400))}};nx()};
+  startEx(u,"v4",$("#exbox",el),null,vQs(v,"v4"));
+}
+function renderVusNum(){
+  const u={n:"vnum",en:"Số đếm",w:[],p:[],g:[]};
+  app.innerHTML=`
+  <div class="top"><div class="bar"><a class="back" href="#vus" aria-label="Về danh sách ôn tập VUS" style="color:inherit;text-decoration:none">‹</a>
+    <div class="utitle"><div class="k">VUS · Unit 2, 4, 10</div><h2>Số đếm 1–20</h2></div></div></div>
+  <div class="pane">
+    <div class="note"><h3>Bấm số để nghe</h3><p>Sách VUS học số 1–6 (Unit 2), 1–12 (Unit 4) và 13–20 (Unit 10).</p>
+      <div class="numgrid">${NUMS.map((w,k)=>`<button class="numcard" data-s="${w}"><b>${k+1}</b><span>${w}</span></button>`).join("")}</div>
+      <div class="tools" style="margin-top:10px"><button class="btn small ghost" id="nall">🔊 Đếm 1–20</button></div></div>
+    <div id="exbox"></div></div>`;
+  app.querySelectorAll(".numcard").forEach(b=>b.onclick=()=>speak(b.dataset.s));
+  $("#nall").onclick=()=>{let k=0;const nx=()=>{if(k<20)speak(NUMS[k++],0.8,()=>setTimeout(nx,250))};nx()};
+  const qs=shuffle(NUMS.map((w,k)=>k+1)).slice(0,10).map(n=>{const near=shuffle([n-1,n+1,n+10,n-10,n+2].filter(x=>x>=1&&x<=20&&x!==n)).slice(0,3);
+    return {type:"pick",w:{en:String(n),say:NUMS[n-1]},opts:shuffle([n,...near]).map(x=>({en:String(x)})),mode:"word"}});
+  startEx(u,"v5",$("#exbox"),null,qs);
 }
 function renderVusHome(){
   speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();
@@ -1713,9 +1757,9 @@ function renderVusHome(){
   <div class="top"><div class="bar"><a class="back" href="#" aria-label="Về trang chính" style="color:inherit;text-decoration:none">‹</a>
     <div class="utitle"><div class="k">Ôn tập sách VUS (Look)</div><h2>Nói câu – Hỏi đáp</h2></div></div></div>
   <div class="pane">
-    <div class="note"><h3>Cách ôn</h3><p>Mỗi unit có 4 phần: <b>Thẻ ngữ pháp</b> (xem, nghe mẫu câu), <b>Nghe 2 câu</b> (chọn câu đúng với tranh), <b>Nói</b> (máy hỏi, bé trả lời cả câu) và <b>Xếp câu</b>. Bé đã biết gần hết từ nên tập trung vào câu.</p></div>
+    <div class="note"><h3>Cách ôn</h3><p>Mỗi unit có: <b>Thẻ ngữ pháp</b> (xem, nghe mẫu câu), <b>Nghe 2 câu</b> (chọn câu đúng với tranh), <b>Nói</b> (máy hỏi, bé trả lời cả câu), <b>Xếp câu</b>, <b>Từ vựng</b> và <b>Phonics</b> (chữ cái A–Z như sách). Bé đã biết gần hết từ nên tập trung vào câu.</p></div>
     <section class="note map"><h3>🔀 Ôn trộn cả sách</h3><p>Mỗi lượt lấy ngẫu nhiên câu của nhiều unit, tập phản xạ.</p>
-      <div class="tools"><a class="btn small" href="#vusmix" style="text-decoration:none">Bắt đầu ôn trộn ›</a></div></section>
+      <div class="tools"><a class="btn small" href="#vusmix" style="text-decoration:none">Bắt đầu ôn trộn ›</a><a class="btn small ghost" href="#vusnum" style="text-decoration:none">🔢 Số đếm 1–20</a></div></section>
     <div class="units">${VU.map(v=>v.locked?`<div class="ucard" style="opacity:.55">
         <div class="row"><span class="num">Unit ${v.n}</span><span class="letter">🔒</span></div>
         <div class="t">${esc(v.en)}</div><div class="v">${esc(v.vi)}</div><div class="v">Chờ ảnh trang 48–51 của sách</div></div>`
@@ -1737,7 +1781,8 @@ function renderVusUnit(n){
       <button role="tab" data-t="v2" aria-selected="false">👂 Nghe 2 câu</button>
       <button role="tab" data-t="s" aria-selected="false">${hasQA?"💬 Hỏi – đáp":"🗣️ Nói câu"}</button>
       <button role="tab" data-t="v3" aria-selected="false">🧩 Xếp câu</button>
-      <button role="tab" data-t="v1" aria-selected="false" style="grid-column:1/-1">🔤 Từ vựng nhanh</button>
+      <button role="tab" data-t="v1" aria-selected="false">🔤 Từ vựng nhanh</button>
+      <button role="tab" data-t="ph" aria-selected="false">🔠 Phonics</button>
     </div></div>
   <div id="pane"></div>
   <nav class="navu">${(()=>{const pv=VU.slice(0,n-1).reverse().find(x=>!x.locked),nx=VU.slice(n).find(x=>!x.locked);
@@ -1745,6 +1790,7 @@ function renderVusUnit(n){
   const tabs=[...app.querySelectorAll(".tabs button")];
   const show=t=>{speechSynthesis&&speechSynthesis.cancel();stopGames();tabs.forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));const el=$("#pane");
     if(t==="g")return vGrammar(v,el);
+    if(t==="ph")return vPhonics(v,el);
     if(t==="s")return tabSpeak(u,el,true,sp);
     el.innerHTML=`<div class="pane"><div id="exbox"></div></div>`;startEx(u,t,$("#exbox",el),null,vQs(v,t));};
   tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));
@@ -1759,6 +1805,7 @@ function vGrammar(v,el){
       <div class="tools"><button class="btn small ghost" data-all="${esc(p.ex.map(x=>x[0]).join("|"))}">🔊 Nghe cả mẫu</button></div>
     </section>`).join("")}
     <div class="note"><h3>Hướng dẫn phụ huynh: hỏi – đáp cùng bé</h3><ul>${v.g.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="note"><h3>Bài học Value của unit</h3><div class="ex"><div class="s"><b>${esc(v.val[0])}</b><span>${esc(v.val[1])}</span></div><button class="say" data-s="${esc(v.val[0])}" aria-label="Nghe">🔊</button></div></div>
   </div>`;
   el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>speak(b.dataset.s));
   el.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>{const L=b.dataset.all.split("|");let k=0;const nx=()=>{if(k<L.length)speak(L[k++],0.75,()=>setTimeout(nx,400))};nx()});
