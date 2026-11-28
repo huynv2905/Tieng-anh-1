@@ -563,7 +563,7 @@ function renderUnit(n){
       <a class="back" href="#" aria-label="Về danh sách bài" style="color:inherit;text-decoration:none">‹</a>
       <div class="utitle"><div class="k">Unit ${u.n} · chữ <span class="bigL">${u.L}${u.L.toLowerCase()}</span></div><h2>${esc(u.en)}</h2></div>
     </div>
-    <div class="tabs t7${n<=10?" t8":""}" role="tablist">
+    <div class="tabs${n<=10?" t7":""}${n<=10&&GSX[n]?" t8":""}${n>10?" t7":""}" role="tablist">
       <button role="tab" data-t="v" aria-selected="true">Từ vựng</button>
       <button role="tab" data-t="p" aria-selected="false">Mẫu câu</button>
       <button role="tab" data-t="s" aria-selected="false">Luyện nói</button>
@@ -571,7 +571,7 @@ function renderUnit(n){
       <button role="tab" data-t="g" aria-selected="false">Trò chơi</button>
       <button role="tab" data-t="a" aria-selected="false">Nâng cao ✨</button>
       ${n<=10?`<button role="tab" data-t="c" aria-selected="false" class="tcls">👩‍🏫 Lớp học</button>`:""}
-      <button role="tab" data-t="k" aria-selected="false" class="tvus">🎒 Thêm VUS</button>
+      ${GSX[n]?`<button role="tab" data-t="k" aria-selected="false" class="tvus">🎒 Thêm VUS</button>`:""}
     </div>
   </div>
   <div id="pane"></div>
@@ -1837,22 +1837,18 @@ function renderVusMix(){
    src: các unit VUS lấy câu; words: từ VUS chưa có trong 16 bài; pats: [unit VUS, số thứ tự mẫu câu];
    re: lọc câu luyện (Nghe 2 câu, Nói, Xếp câu) theo chủ đề; ph: từ phonics VUS; val: unit VUS lấy bài Value; num: đếm đến số này */
 const GSX={
- 1:{src:[1],words:["Hello","Goodbye","Thank you"],pats:[[1,0],[1,1]],re:/How are you|fine|name|Goodbye|Thank you|Hello/,ph:["bag","bear"],val:1},
- 2:{src:[6],words:["hungry","thirsty"],pats:[[6,0],[6,1]],re:/hungry|thirsty|I want/,ph:["cake"],val:6},
- 3:{src:[9],words:["dress","shirt","shoes","shorts","skirt","socks","pants"],pats:[[9,0],[9,1],[9,2]],re:/./,ph:["apple"],val:9},
- 4:{src:[2],words:["book","chair","crayon","pencil","teacher"],pats:[[2,0],[2,1]],re:/./,ph:["duck","down"],val:2},
- 5:{src:[5],words:["bread","fruit","juice","rice"],pats:[[5,0],[5,2]],re:/True|False|I like/,ph:["igloo","jam","king"],val:5},
+ 5:{src:[5,6],words:["bread","fruit","juice","rice","hungry","thirsty"],pats:[[5,0],[5,2],[6,0],[6,1]],re:/True|False|I like|hungry|thirsty|I want/,ph:["igloo","jam","king","cake","apple"],val:5},
  6:{src:[3,1],words:["yellow","green","blue","black","brown","white","Sit down","Stand up","Sing"],pats:[[3,1],[1,2]],re:/color|It's (red|orange|yellow|green|blue|black|brown|white)\.|Stand up|Sit down|Sing/,ph:["egg"],val:3},
- 7:{src:[4],words:["cow","rabbit","big","small"],pats:[[4,0]],re:/They're|What are they/,ph:["goat"],val:4},
+ 7:{src:[4],words:["cow","rabbit","big","small"],pats:[[4,0]],re:/They're|What are they/,ph:["goat","duck"],val:4},
  8:{src:[8],words:["arm","ear","eye","leg","mouth","nose"],pats:[[8,0],[8,1]],re:/./,ph:["hippo"],val:8},
- 9:{src:[4,2],words:[],pats:[[4,1],[2,1]],re:/How many|^(One|Two|Three|Four|Five|Six|Seven|Eight|Ten)\b/,ph:["ostrich","pink","pear","quilt","rain"],num:12},
+ 9:{src:[4,2],words:[],pats:[[4,1],[2,1]],re:/How many|^(One|Two|Three|Four|Five|Six|Seven|Eight|Ten)\b/,ph:["ostrich","pink","pear","quilt","rain","bag","bear"],num:12},
  10:{src:[7],words:["mom","dad","brother","sister","grandma","grandpa","baby"],pats:[[7,0],[7,1]],re:/./,ph:["monkey"],val:10},
  11:{src:[10],words:["climb","draw","jump","kick","paint","play","run","swim"],pats:[[10,0]],re:/I can/,ph:["umbrella","van"],val:7},
- 12:{src:[6],words:["happy","sad","hot","cold"],pats:[[6,2]],re:/happy|sad|hot|cold/,ph:["lizard"]},
- 13:{src:[5],words:["water"],pats:[[5,1]],re:/don't like/,ph:["nuts"]},
- 14:{src:[3],words:["ball","doll","robot","train"],pats:[[3,0]],re:/What's this|It's a /,ph:["tea","town","sun"]},
+ 12:{src:[6],words:["happy","sad","hot","cold"],pats:[[6,2]],re:/happy|sad|hot|cold/,ph:["lizard"],val:6},
+ 13:{src:[5,1,2],words:["Hello","Goodbye","Thank you","water","book","chair","crayon","pencil","teacher"],pats:[[1,0],[1,1],[5,1],[2,0]],re:/How are you|fine|name|Goodbye|Thank you|Hello|don't like|Is it a|Yes, it is|No, it isn't/,ph:["nuts"],val:1},
+ 14:{src:[3],words:["ball","doll","robot","train"],pats:[[3,0]],re:/What's this|It's a /,ph:["tea","town","sun","down"],val:2},
  15:{src:[10],words:[],pats:[[10,1]],re:/twenty|thirteen|Thirteen|Twenty/,ph:["fish"],num:20},
- 16:{src:[],words:[],pats:[],re:/$^/,ph:["water","box","yo-yo","zebra"]}
+ 16:{src:[9],words:["dress","shirt","shoes","shorts","skirt","socks","pants"],pats:[[9,0],[9,1],[9,2]],re:/./,ph:["water","box","yo-yo","zebra"],val:9}
 };
 function gsxData(n){
   const g=GSX[n];const allW=VU.flatMap(v=>v.w||[]),allPh=VU.flatMap(v=>v.ph||[]);
