@@ -271,6 +271,7 @@ details.note summary{font-weight:800;cursor:pointer;color:var(--teal);font-size:
 .gcard .pic{font-size:64px;height:76px}.gcard .pic.two{font-size:44px}.gcard .pic svg{width:70px;height:70px}
 .tabs.t7{grid-template-columns:repeat(4,1fr)}
 .tabs.t7 .tcls{grid-column:span 2}
+.tabs.t7:not(.t8) .tvus{grid-column:span 2}.tabs.t8 .tcls{grid-column:auto}
 .stage3d{position:relative;width:100%;border-radius:18px;overflow:hidden;background:#d8efe9;min-height:220px;box-shadow:inset 0 0 0 1px var(--line)}
 .s3say{position:absolute;left:8px;top:8px;z-index:2;width:44px;height:44px;font-size:19px}
 .sub3{background:#1f2b30;color:#fff;padding:10px 12px;min-height:74px;text-align:center;pointer-events:none}
@@ -548,7 +549,7 @@ function renderHome(){
       <div class="voice">Giọng đang dùng: <b id="voiceName">đang tìm…</b></div>
       <div class="tools" style="margin-top:10px"><button class="btn small ghost" id="testVoice">🔊 Thử giọng</button></div>
     </details>
-    <p class="muted" style="font-size:13px;text-align:center;margin-top:14px">Phiên bản 28/11 (bản 18) · thêm Ôn tập sách VUS (Unit 1–10, phonics A–Z, số 1–20)</p>
+    <p class="muted" style="font-size:13px;text-align:center;margin-top:14px">Phiên bản 28/11 (bản 18) · thêm Ôn tập sách VUS và tab 🎒 Thêm VUS trong 16 unit</p>
   </div>`;
   pickVoice();
   $("#testVoice").onclick=()=>speak("Hello! Let's learn English.");
@@ -562,7 +563,7 @@ function renderUnit(n){
       <a class="back" href="#" aria-label="Về danh sách bài" style="color:inherit;text-decoration:none">‹</a>
       <div class="utitle"><div class="k">Unit ${u.n} · chữ <span class="bigL">${u.L}${u.L.toLowerCase()}</span></div><h2>${esc(u.en)}</h2></div>
     </div>
-    <div class="tabs${n<=10?" t7":""}" role="tablist">
+    <div class="tabs t7${n<=10?" t8":""}" role="tablist">
       <button role="tab" data-t="v" aria-selected="true">Từ vựng</button>
       <button role="tab" data-t="p" aria-selected="false">Mẫu câu</button>
       <button role="tab" data-t="s" aria-selected="false">Luyện nói</button>
@@ -570,6 +571,7 @@ function renderUnit(n){
       <button role="tab" data-t="g" aria-selected="false">Trò chơi</button>
       <button role="tab" data-t="a" aria-selected="false">Nâng cao ✨</button>
       ${n<=10?`<button role="tab" data-t="c" aria-selected="false" class="tcls">👩‍🏫 Lớp học</button>`:""}
+      <button role="tab" data-t="k" aria-selected="false" class="tvus">🎒 Thêm VUS</button>
     </div>
   </div>
   <div id="pane"></div>
@@ -579,7 +581,7 @@ function renderUnit(n){
   </nav>`;
   const tabs=[...app.querySelectorAll(".tabs button")];
   const show=t=>{speechSynthesis&&speechSynthesis.cancel();stopGames();tabs.forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
-    ({v:tabVocab,p:tabPattern,s:tabSpeak,x:tabEx,g:tabGame,a:tabAdv,c:tabClass})[t](u,$("#pane"))};
+    ({v:tabVocab,p:tabPattern,s:tabSpeak,x:tabEx,g:tabGame,a:tabAdv,c:tabClass,k:tabVusX})[t](u,$("#pane"))};
   tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));
   show("v");
 }
@@ -1718,7 +1720,7 @@ function vQs(v,e){
   if(e==="v1"){const ws=v.w.map(W);return shuffle(ws).slice(0,8).map((w,i)=>({type:"pick",w,opts:shuffle([w,...shuffle(ws.filter(x=>x.en!==w.en)).slice(0,3)]),mode:i%2?"word":"pic"}))}
   if(e==="v2")return shuffle(v.two).map(x=>({type:"two",w:{en:x[1],pic:x[0]},good:x[1],opts:shuffle([x[1],x[2]])}));
   if(e==="v3")return shuffle(v.ord).map(s=>({type:"ord",s}));
-  if(e==="v4"){const AZ="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");const mine=v.ph.map(x=>x[0]);
+  if(e==="v4"){const AZ="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");const mine=[...new Set(v.ph.map(x=>x[0]))];
     return shuffle([...v.ph,...v.ph]).slice(0,Math.max(4,v.ph.length*2)).map(x=>{const L=a=>({en:a+a.toLowerCase()});
       const others=mine.length>=4?mine.filter(a=>a!==x[0]):[...mine.filter(a=>a!==x[0]),...shuffle(AZ.filter(a=>!mine.includes(a))).slice(0,4-mine.length)];
       return {type:"pick",w:{en:x[0]+x[0].toLowerCase(),say:x[1],pic:x[2]},opts:shuffle([L(x[0]),...shuffle(others).slice(0,3).map(L)]),mode:"word"}})}
@@ -1829,6 +1831,59 @@ function renderVusMix(){
     const qs=pick(v=>vQs(v,t),t==="v2"?10:8);startEx(u,t,$("#exbox",el),null,qs);};
   tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));
   show("s");
+}
+
+/* ---------- Dàn trải nội dung VUS Look vào 16 unit Global Success (tab "🎒 Thêm VUS") ----------
+   src: các unit VUS lấy câu; words: từ VUS chưa có trong 16 bài; pats: [unit VUS, số thứ tự mẫu câu];
+   re: lọc câu luyện (Nghe 2 câu, Nói, Xếp câu) theo chủ đề; ph: từ phonics VUS; val: unit VUS lấy bài Value; num: đếm đến số này */
+const GSX={
+ 1:{src:[1],words:["Hello","Goodbye","Thank you"],pats:[[1,0],[1,1]],re:/How are you|fine|name|Goodbye|Thank you|Hello/,ph:["bag","bear"],val:1},
+ 2:{src:[6],words:["hungry","thirsty"],pats:[[6,0],[6,1]],re:/hungry|thirsty|I want/,ph:["cake"],val:6},
+ 3:{src:[9],words:["dress","shirt","shoes","shorts","skirt","socks","pants"],pats:[[9,0],[9,1],[9,2]],re:/./,ph:["apple"],val:9},
+ 4:{src:[2],words:["book","chair","crayon","pencil","teacher"],pats:[[2,0],[2,1]],re:/./,ph:["duck","down"],val:2},
+ 5:{src:[5],words:["bread","fruit","juice","rice"],pats:[[5,0],[5,2]],re:/True|False|I like/,ph:["igloo","jam","king"],val:5},
+ 6:{src:[3,1],words:["yellow","green","blue","black","brown","white","Sit down","Stand up","Sing"],pats:[[3,1],[1,2]],re:/color|It's (red|orange|yellow|green|blue|black|brown|white)\.|Stand up|Sit down|Sing/,ph:["egg"],val:3},
+ 7:{src:[4],words:["cow","rabbit","big","small"],pats:[[4,0]],re:/They're|What are they/,ph:["goat"],val:4},
+ 8:{src:[8],words:["arm","ear","eye","leg","mouth","nose"],pats:[[8,0],[8,1]],re:/./,ph:["hippo"],val:8},
+ 9:{src:[4,2],words:[],pats:[[4,1],[2,1]],re:/How many|^(One|Two|Three|Four|Five|Six|Seven|Eight|Ten)\b/,ph:["ostrich","pink","pear","quilt","rain"],num:12},
+ 10:{src:[7],words:["mom","dad","brother","sister","grandma","grandpa","baby"],pats:[[7,0],[7,1]],re:/./,ph:["monkey"],val:10},
+ 11:{src:[10],words:["climb","draw","jump","kick","paint","play","run","swim"],pats:[[10,0]],re:/I can/,ph:["umbrella","van"],val:7},
+ 12:{src:[6],words:["happy","sad","hot","cold"],pats:[[6,2]],re:/happy|sad|hot|cold/,ph:["lizard"]},
+ 13:{src:[5],words:["water"],pats:[[5,1]],re:/don't like/,ph:["nuts"]},
+ 14:{src:[3],words:["ball","doll","robot","train"],pats:[[3,0]],re:/What's this|It's a /,ph:["tea","town","sun"]},
+ 15:{src:[10],words:[],pats:[[10,1]],re:/twenty|thirteen|Thirteen|Twenty/,ph:["fish"],num:20},
+ 16:{src:[],words:[],pats:[],re:/$^/,ph:["water","box","yo-yo","zebra"]}
+};
+function gsxData(n){
+  const g=GSX[n];const allW=VU.flatMap(v=>v.w||[]),allPh=VU.flatMap(v=>v.ph||[]);
+  const S=g.src.map(k=>VU[k-1]);const m=t=>g.re.test(t);
+  return {g,w:g.words.map(x=>allW.find(w=>w[0]===x)).filter(Boolean),p:g.pats.map(([k,i])=>VU[k-1].p[i]),
+    two:S.flatMap(v=>v.two.filter(x=>m(x[1]))),qa:S.flatMap(v=>v.qa.filter(x=>m(x[0]+" "+x[1]))),
+    say:S.flatMap(v=>v.say.filter(x=>m(x[0]))),ord:S.flatMap(v=>v.ord.filter(m)),
+    ph:g.ph.map(x=>allPh.find(p=>p[1]===x)).filter(Boolean),val:g.val?VU[g.val-1].val:null};
+}
+function tabVusX(u,el){
+  const d=gsxData(u.n);const sp=vSpeakItems(d);
+  const ex=[["v2","👂 Nghe 2 câu",d.two.length>=2],["s",d.qa.length?"💬 Hỏi – đáp":"🗣️ Nói câu",sp.length>0],["v3","🧩 Xếp câu",d.ord.length>0],["v1","🔤 Từ vựng",d.w.length>=2],["v4","🔠 Chữ cái",d.ph.length>0],["v5","🔢 Số",!!d.g.num]].filter(x=>x[2]);
+  el.innerHTML=`<div class="pane">
+    <div class="note"><h3>🎒 Thêm từ sách VUS Look</h3><p>Phần bé đã học ở VUS, hợp chủ đề bài này nhưng sách Global Success không có. Dùng để ôn lại và nói thêm câu.</p></div>
+    ${d.w.length?`<div class="note"><h3>Từ VUS (bấm để nghe)</h3><div class="vchips">${d.w.map(w=>`<button class="vchip" data-s="${esc(w[0])}">${picHTML(w[1])}<b>${esc(w[0])}</b><span>${esc(w[3])}</span></button>`).join("")}</div></div>`:""}
+    ${d.p.map(p=>`<section class="pat"><div class="form">${esc(p.f)}</div><div class="mean">${esc(p.m)}</div><div class="use">${esc(p.u)}</div>
+      <div class="gcards">${p.ex.map(x=>`<div class="gcard">${picHTML(x[2])}<div class="gs">${esc(x[0])}</div><div class="gv">${esc(x[1])}</div><button class="say" data-s="${esc(x[0])}" aria-label="Nghe câu">🔊</button></div>`).join("")}</div></section>`).join("")}
+    ${d.g.num?`<div class="note"><h3>Số đếm 1–${d.g.num}</h3><div class="numgrid">${NUMS.slice(0,d.g.num).map((w,k)=>`<button class="numcard" data-s="${w}"><b>${k+1}</b><span>${w}</span></button>`).join("")}</div></div>`:""}
+    ${d.ph.length?`<div class="note"><h3>Phonics VUS (bấm để nghe)</h3><div class="phgrid" style="margin-top:8px">${d.ph.map(x=>`<button class="phcard" data-s="${esc(x[0]+". "+x[1]+".")}"><span class="L">${x[0]}${x[0].toLowerCase()}</span>${picHTML(x[2])}<b>${esc(x[1])}</b><span class="vi">${esc(x[3])}</span></button>`).join("")}</div></div>`:""}
+    ${d.val?`<div class="note"><h3>Bài học Value</h3><div class="ex"><div class="s"><b>${esc(d.val[0])}</b><span>${esc(d.val[1])}</span></div><button class="say" data-s="${esc(d.val[0])}" aria-label="Nghe">🔊</button></div></div>`:""}
+    <h3 style="font-size:21px;margin-top:4px">Luyện tập</h3>
+    <div class="chips" role="tablist">${ex.map((e,i)=>`<button data-e="${e[0]}" aria-selected="${i===0}">${e[1]}</button>`).join("")}</div>
+    <div id="vxbox"></div></div>`;
+  el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>speak(b.dataset.s));
+  const chips=[...el.querySelectorAll(".chips button")],box=$("#vxbox",el);
+  const open=e=>{speechSynthesis&&speechSynthesis.cancel();stopGames();chips.forEach(c=>c.setAttribute("aria-selected",c.dataset.e===e));
+    if(e==="s"){box.innerHTML="";return tabSpeak(u,box,true,sp)}
+    if(e==="v5"){const N=d.g.num;const qs=shuffle(NUMS.slice(0,N).map((w,k)=>k+1)).slice(0,8).map(n=>{const near=shuffle([n-1,n+1,n+2,n-2,n+10,n-10].filter(x=>x>=1&&x<=N&&x!==n)).slice(0,3);
+      return {type:"pick",w:{en:String(n),say:NUMS[n-1]},opts:shuffle([n,...near]).map(x=>({en:String(x)})),mode:"word"}});return startEx(u,"v5",box,null,qs)}
+    startEx(u,e,box,null,vQs(d,e))};
+  chips.forEach(c=>c.onclick=()=>open(c.dataset.e));if(ex.length)open(ex[0][0]);
 }
 
 route();
